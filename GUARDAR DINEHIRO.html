@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>MoneyMotive Glass | Motivação Financeira Moderna</title>
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- Font Awesome 6 (ícones) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', system-ui, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        /* IMPRESSIONANTE IMAGEM DE FUNDO + OVERLAY MODERNO */
+        body {
+            min-height: 100vh;
+            background: radial-gradient(circle at 20% 30%, rgba(10, 30, 25, 0.65), rgba(5, 15, 12, 0.75)), 
+                        url('https://grainy-gradients.vercel.app/grain.svg') repeat,
+                        url('https://images.pexels.com/photos/730564/pexels-photo-730564.jpeg?auto=compress&cs=tinysrgb&w=1600&h=900&dpr=2');
+            background-size: auto, auto, cover;
+            background-blend-mode: overlay;
+            background-attachment: fixed;
+            background-position: center;
+            padding: 28px 20px;
+        }
+
+        /* Fallback se a imagem externa falhar - gradiente premium */
+        @supports (background: url('')) {
+            body {
+                background: linear-gradient(125deg, #0b2b22cc, #0a1f19cc), url('https://images.pexels.com/photos/4386326/pexels-photo-4386326.jpeg?auto=compress&cs=tinysrgb&w=1600');
+                background-size: cover;
+                background-attachment: fixed;
+                background-blend-mode: soft-light;
+            }
+        }
+
+        /* Efeito principal vidro + animações */
+        .app-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Glassmorphism card base */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(12px);
+            border-radius: 2rem;
+            border: 1px solid rgba(255, 255, 255, 0.35);
+            box-shadow: 0 20px 40px -12px rgba(0, 0, 0, 0.25), inset 0 1px 0 rgba(255,255,255,0.2);
+            transition: all 0.25s ease;
+        }
+
+        .glass-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 28px 40px -16px rgba(0, 0, 0, 0.35);
+            border-color: rgba(255,255,240,0.5);
+        }
+
+        /* Hero com glass específico */
+        .hero {
+            background: rgba(255, 255, 245, 0.25);
+            backdrop-filter: blur(14px);
+            border-radius: 2rem;
+            padding: 1.5rem 2rem;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,220,0.4);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .title-area h1 {
+            font-size: 1.9rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFFFFF, #D4F1E8);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            letter-spacing: -0.3px;
+        }
+
+        .title-area p {
+            color: rgba(255,255,240,0.9);
+            font-weight: 500;
+            text-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .mantra-card {
+            background: rgba(0, 0, 0, 0.35);
+            backdrop-filter: blur(8px);
+            padding: 0.7rem 1.5rem;
+            border-radius: 60px;
+            border-left: 5px solid #FFDF85;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .mantra-text {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #FFF9E8;
+            text-shadow: 0 1px 1px black;
+            font-style: italic;
+        }
+
+        .edit-mantra {
+            background: rgba(255,215,130,0.4);
+            border: none;
+            color: #FFE5A3;
+            cursor: pointer;
+            font-size: 1rem;
+            border-radius: 40px;
+            padding: 6px 12px;
+            transition: 0.2s;
+        }
+
+        .edit-mantra:hover {
+            background: #FFD966;
+            color: #2c5a4b;
+        }
+
+        /* Cards internos (dashboard) */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+            gap: 1.8rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: rgba(25, 35, 30, 0.55);
+            backdrop-filter: blur(16px);
+            border-radius: 1.8rem;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 245, 0.3);
+            transition: all 0.2s;
+            box-shadow: 0 12px 28px rgba(0, 0, 0, 0.2);
+        }
+
+        .card h2 {
+            font-size: 1.45rem;
+            font-weight: 600;
+            margin-bottom: 1.2rem;
+            color: #FFFFFF;
+            border-left: 5px solid #FFD966;
+            padding-left: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-shadow: 0 1px 1px rgba(0,0,0,0.2);
+        }
+
+        .card h2 i {
+            color: #FFD966;
+        }
+
+        .input-group label {
+            color: #FFFFFFdd;
+            font-weight: 600;
+            text-shadow: 0 1px 0 rgba(0,0,0,0.2);
+        }
+
+        .input-group input {
+            background: rgba(255, 255, 255, 0.85);
+            border: none;
+            border-radius: 40px;
+            padding: 12px 16px;
+            font-weight: 500;
+            transition: 0.2s;
+        }
+
+        .input-group input:focus {
+            background: white;
+            box-shadow: 0 0 0 3px rgba(255, 217, 102, 0.5);
+            outline: none;
+        }
+
+        button {
+            background: #FFD966;
+            color: #1f3d34;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background: #FFE49E;
+            transform: scale(0.98);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .progress-section {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 1.5rem;
+            padding: 1rem;
+            margin-top: 1rem;
+        }
+
+        .progress-bar-bg {
+            background: rgba(255, 255, 255, 0.3);
+            border-radius: 60px;
+            height: 28px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            background: linear-gradient(90deg, #FFC857, #FFE5A3);
+            width: 0%;
+            height: 100%;
+            border-radius: 60px;
+            transition: width 0.5s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .stats {
+            color: white;
+            font-weight: 600;
+            text-shadow: 0 1px 2px black;
+        }
+
+        .reward-item {
+            background: rgba(30, 40, 35, 0.6);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255,215,130,0.4);
+            border-radius: 60px;
+            padding: 8px 14px;
+            margin-bottom: 10px;
+        }
+
+        .reward-text {
+            color: #FFF2DB;
+            font-weight: 500;
+        }
+
+        textarea {
+            background: rgba(255,255,245,0.85);
+            border-radius: 24px;
+            border: none;
+            padding: 14px;
+            font-weight: 500;
+        }
+
+        .btn-outline {
+            background: rgba(0,0,0,0.5);
+            border: 1px solid #FFD966;
+            color: #FFE6B3;
+        }
+
+        .btn-outline:hover {
+            background: #FFD966;
+            color: #1f3d34;
+        }
+
+        .chart-container canvas {
+            background: rgba(20, 30, 25, 0.4);
+            border-radius: 24px;
+            padding: 8px;
+        }
+
+        footer {
+            color: rgba(255,250,210,0.8);
+            text-shadow: 0 1px 2px black;
+        }
+
+        .small-note, .small-note i {
+            color: #FFFAE6;
+        }
+
+        /* animações de entrada */
+        @keyframes fadeSlide {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .card, .hero {
+            animation: fadeSlide 0.45s ease-out;
+        }
+    </style>
+</head>
+<body>
+<div class="app-container">
+    <div class="hero">
+        <div class="title-area">
+            <h1><i class="fas fa-sack-dollar"></i> MoneyMotive Glass</h1>
+            <p>guarde mais • realize mais • sistema de recompensas inteligente</p>
+        </div>
+        <div class="mantra-card" id="mantraCard">
+            <i class="fas fa-feather-alt" style="color:#FFDD99;"></i>
+            <span class="mantra-text" id="mantraDisplay">Cada real guardado é um passo para minha liberdade.</span>
+            <button class="edit-mantra" id="editMantraBtn"><i class="fas fa-pen-fancy"></i> Editar</button>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <!-- CARD META MENSAL + PROGRESSO -->
+        <div class="card">
+            <h2><i class="fas fa-chart-line"></i> Meta do mês</h2>
+            <div class="meta-row">
+                <div class="input-group">
+                    <label><i class="fas fa-flag-checkered"></i> Meta mensal (R$)</label>
+                    <input type="number" id="monthlyGoal" placeholder="Ex: 600" step="50" value="600">
+                </div>
+                <div class="input-group">
+                    <label><i class="fas fa-coins"></i> Valor guardado (R$)</label>
+                    <input type="number" id="savedAmount" placeholder="Quanto guardou?" step="10" value="0">
+                </div>
+                <button id="addProgressBtn"><i class="fas fa-plus-circle"></i> Adicionar</button>
+            </div>
+            <div class="progress-section">
+                <div class="progress-bar-bg">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="stats" style="display: flex; justify-content: space-between; margin-top: 12px;">
+                    <span>💰 R$ <span id="currentSaved">0</span> guardados</span>
+                    <span>🎯 Meta: R$ <span id="goalAmount">600</span></span>
+                    <span>🏆 <span id="percentComplete">0</span>%</span>
+                </div>
+            </div>
+            <div class="small-note">
+                <i class="fas fa-calendar-week"></i> Acompanhamento mensal — registre cada conquista
+            </div>
+        </div>
+
+        <!-- CARD GRÁFICO EVOLUÇÃO -->
+        <div class="card">
+            <h2><i class="fas fa-chart-simple"></i> Evolução mensal</h2>
+            <div class="chart-container">
+                <canvas id="historyChart" width="400" height="200" style="max-width:100%; height:190px;"></canvas>
+            </div>
+            <div class="flex-btns" style="display: flex; gap: 12px; margin-top: 12px;">
+                <button id="resetMonthHistory" class="btn-outline" style="flex:1;"><i class="fas fa-undo-alt"></i> Reset mês atual</button>
+                <button id="clearAllData" class="btn-outline" style="flex:1;"><i class="fas fa-trash-alt"></i> Reiniciar tudo</button>
+            </div>
+            <div class="small-note">
+                <i class="fas fa-chart-column"></i> Histórico automático dos últimos 6 meses
+            </div>
+        </div>
+
+        <!-- CARD RECOMPENSAS (5 ideias + personalizadas) -->
+        <div class="card">
+            <h2><i class="fas fa-gift"></i> Recompensas por metas</h2>
+            <ul class="reward-list" id="rewardList" style="list-style: none;"></ul>
+            <button id="addCustomReward" class="add-reward" style="width:100%; margin-top: 8px; background:#4c6a5e; color:white;"><i class="fas fa-plus-circle"></i> Adicionar recompensa personalizada</button>
+            <div class="small-note" style="margin-top: 12px;">
+                ✅ Marque ao bater a meta mensal/trimestral — celebre pequenas vitórias!
+            </div>
+        </div>
+
+        <!-- CARD DIÁRIO DE NOTAS -->
+        <div class="card">
+            <h2><i class="fas fa-journal-whills"></i> Diário de progresso</h2>
+            <textarea id="notesArea" rows="4" placeholder="Anote reflexões, aprendizados, dificuldades e motivos pelos quais está guardando dinheiro..."></textarea>
+            <div class="flex-btns" style="display: flex; gap: 12px; margin-top: 14px;">
+                <button id="saveNotesBtn" style="flex:1;"><i class="fas fa-save"></i> Salvar anotações</button>
+                <button id="exportDataBtn" class="btn-outline" style="flex:1;"><i class="fas fa-download"></i> Exportar backup</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- rodapé com dicas -->
+    <div style="background: rgba(0,0,0,0.35); backdrop-filter: blur(8px); border-radius: 2rem; padding: 1rem 1.8rem; margin-top: 1rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;">
+        <div style="color: #FFF2D7;"><i class="fas fa-lightbulb" style="color:#FFD966;"></i> <strong>✨ 5 recompensas baratas sugeridas:</strong> 
+            <span>☕ Café especial, 🍿 Filme em casa, 📖 Livro usado, 🌿 Spa caseiro, 🎧 Playlist mensal</span>
+        </div>
+        <div id="currentMantraHint" style="font-size:0.8rem; font-style:italic; color:#FFE6B3;">🙏 mantra ativo</div>
+    </div>
+    <footer style="text-align: center; margin-top: 2rem;">
+        <i class="fas fa-leaf"></i> Motivação diária • cada real conta • você merece o futuro que constrói
+    </footer>
+</div>
+
+<script>
+    // ----------  SISTEMA MODERNO COM PERSISTÊNCIA LOCAL ----------
+    const STORAGE_KEYS = {
+        MONTHLY_HISTORY: 'moneyMotive_glass_history',
+        MONTHLY_GOAL: 'moneyMotive_glass_goal',
+        REWARDS: 'moneyMotive_glass_rewards',
+        NOTES: 'moneyMotive_glass_notes',
+        MANTRA: 'moneyMotive_glass_mantra'
+    };
+
+    function getCurrentYearMonth() {
+        const now = new Date();
+        return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    let monthlyHistory = {};
+    let currentMonth = getCurrentYearMonth();
+    let currentGoal = 600;
+    let currentSavedValue = 0;
+    let rewardsArray = [];
+    let notesContent = "";
+    let mantraText = "Cada real guardado é um passo para minha liberdade.";
+    let historyChart = null;
+
+    // DOM elements
+    const monthlyGoalInput = document.getElementById('monthlyGoal');
+    const savedAmountInput = document.getElementById('savedAmount');
+    const addProgressBtn = document.getElementById('addProgressBtn');
+    const progressFillDiv = document.getElementById('progressFill');
+    const currentSavedSpan = document.getElementById('currentSaved');
+    const goalAmountSpan = document.getElementById('goalAmount');
+    const percentCompleteSpan = document.getElementById('percentComplete');
+    const rewardListUl = document.getElementById('rewardList');
+    const notesArea = document.getElementById('notesArea');
+    const saveNotesBtn = document.getElementById('saveNotesBtn');
+    const exportDataBtn = document.getElementById('exportDataBtn');
+    const resetMonthHistoryBtn = document.getElementById('resetMonthHistory');
+    const clearAllDataBtn = document.getElementById('clearAllData');
+    const mantraDisplaySpan = document.getElementById('mantraDisplay');
+    const editMantraBtn = document.getElementById('editMantraBtn');
+    const addCustomRewardBtn = document.getElementById('addCustomReward');
+
+    // Carregamento inicial
+    function loadData() {
+        const storedHistory = localStorage.getItem(STORAGE_KEYS.MONTHLY_HISTORY);
+        if (storedHistory) {
+            monthlyHistory = JSON.parse(storedHistory);
+        } else {
+            const now = new Date();
+            const currentYm = getCurrentYearMonth();
+            const lastMonth = new Date(now.getFullYear(), now.getMonth()-1, 1);
+            const twoMonthsBack = new Date(now.getFullYear(), now.getMonth()-2, 1);
+            const ymLast = `${lastMonth.getFullYear()}-${String(lastMonth.getMonth()+1).padStart(2,'0')}`;
+            const ymTwo = `${twoMonthsBack.getFullYear()}-${String(twoMonthsBack.getMonth()+1).padStart(2,'0')}`;
+            monthlyHistory = {
+                [ymTwo]: 145,
+                [ymLast]: 320,
+                [currentYm]: 0
+            };
+        }
+        currentMonth = getCurrentYearMonth();
+        if (monthlyHistory[currentMonth] === undefined) monthlyHistory[currentMonth] = 0;
+        currentSavedValue = monthlyHistory[currentMonth];
+
+        const storedGoal = localStorage.getItem(STORAGE_KEYS.MONTHLY_GOAL);
+        if (storedGoal) currentGoal = parseFloat(storedGoal);
+        else currentGoal = 600;
+
+        const storedRewards = localStorage.getItem(STORAGE_KEYS.REWARDS);
+        if (storedRewards) {
+            rewardsArray = JSON.parse(storedRewards);
+        } else {
+            rewardsArray = [
+                { id: Date.now()+1, text: "☕ Cafezinho especial em cafeteria (R$12)", checked: false },
+                { id: Date.now()+2, text: "🍿 Sessão pipoca + filme em casa", checked: false },
+                { id: Date.now()+3, text: "📖 Compra de livro usado (até R$25)", checked: false },
+                { id: Date.now()+4, text: "🌿 Dia de spa caseiro: máscara + chá", checked: false },
+                { id: Date.now()+5, text: "🎧 Assinatura mensal de streaming (1 mês)", checked: false }
+            ];
+        }
+
+        const storedNotes = localStorage.getItem(STORAGE_KEYS.NOTES);
+        notesContent = storedNotes || "";
+        notesArea.value = notesContent;
+
+        const storedMantra = localStorage.getItem(STORAGE_KEYS.MANTRA);
+        if (storedMantra) mantraText = storedMantra;
+        mantraDisplaySpan.innerText = mantraText;
+        document.getElementById('currentMantraHint').innerHTML = `🙏 "${mantraText.substring(0, 55)}"`;
+
+        monthlyGoalInput.value = currentGoal;
+        goalAmountSpan.innerText = currentGoal;
+        currentSavedSpan.innerText = currentSavedValue.toFixed(2);
+        savedAmountInput.value = "";
+        updateProgressBar();
+        renderRewardsList();
+        updateChart();
+    }
+
+    function updateProgressBar() {
+        let percent = (currentSavedValue / currentGoal) * 100;
+        percent = Math.min(100, percent);
+        progressFillDiv.style.width = `${percent}%`;
+        percentCompleteSpan.innerText = Math.floor(percent);
+        currentSavedSpan.innerText = currentSavedValue.toFixed(2);
+        if(percent >= 100) progressFillDiv.style.background = "linear-gradient(90deg, #FFB347, #FFDD88)";
+        else progressFillDiv.style.background = "linear-gradient(90deg, #FFC857, #FFE5A3)";
+    }
+
+    function persistAll() {
+        localStorage.setItem(STORAGE_KEYS.MONTHLY_HISTORY, JSON.stringify(monthlyHistory));
+        localStorage.setItem(STORAGE_KEYS.MONTHLY_GOAL, currentGoal);
+        localStorage.setItem(STORAGE_KEYS.REWARDS, JSON.stringify(rewardsArray));
+        localStorage.setItem(STORAGE_KEYS.NOTES, notesContent);
+        localStorage.setItem(STORAGE_KEYS.MANTRA, mantraText);
+    }
+
+    function addSavedValue(amount) {
+        if (isNaN(amount) || amount <= 0) {
+            alert("Insira um valor válido maior que zero.");
+            return false;
+        }
+        currentSavedValue += amount;
+        monthlyHistory[currentMonth] = currentSavedValue;
+        persistAll();
+        currentSavedSpan.innerText = currentSavedValue.toFixed(2);
+        updateProgressBar();
+        updateChart();
+        showFloatingMessage(`✨ + R$ ${amount.toFixed(2)} guardado! Continue firme.`);
+        return true;
+    }
+
+    function showFloatingMessage(msg) {
+        let toast = document.createElement('div');
+        toast.innerText = msg;
+        toast.style.position = 'fixed';
+        toast.style.bottom = '25px';
+        toast.style.left = '50%';
+        toast.style.transform = 'translateX(-50%)';
+        toast.style.background = '#1e3f35';
+        toast.style.backdropFilter = 'blur(12px)';
+        toast.style.color = '#FFE8C5';
+        toast.style.padding = '12px 24px';
+        toast.style.borderRadius = '60px';
+        toast.style.fontWeight = 'bold';
+        toast.style.zIndex = '999';
+        toast.style.border = '1px solid #FFD966';
+        toast.style.boxShadow = '0 8px 20px rgba(0,0,0,0.2)';
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2500);
+    }
+
+    function updateChart() {
+        const sortedMonths = Object.keys(monthlyHistory).sort();
+        let last6 = sortedMonths.slice(-6);
+        const labels = last6.map(m => {
+            const [year, month] = m.split('-');
+            return `${month}/${year.slice(2)}`;
+        });
+        const values = last6.map(m => monthlyHistory[m] || 0);
+        const ctx = document.getElementById('historyChart').getContext('2d');
+        if (historyChart) historyChart.destroy();
+        historyChart = new Chart(ctx, {
+            type: 'bar',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: '💰 Valor guardado (R$)',
+                    data: values,
+                    backgroundColor: '#FFD966BB',
+                    borderRadius: 16,
+                    barPercentage: 0.65,
+                    borderSkipped: false,
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: {
+                    legend: { labels: { color: '#FFF', font: { weight: 'bold' } } },
+                    tooltip: { callbacks: { label: (ctx) => `R$ ${ctx.raw.toFixed(2)}` } }
+                },
+                scales: {
+                    y: { 
+                        beginAtZero: true, 
+                        grid: { color: '#ffffff30' },
+                        ticks: { color: '#FFFAE6' }
+                    },
+                    x: { ticks: { color: '#FFFAE6', font: { weight: '500' } } }
+                }
+            }
+        });
+    }
+
+    function renderRewardsList() {
+        rewardListUl.innerHTML = '';
+        rewardsArray.forEach((reward, idx) => {
+            const li = document.createElement('li');
+            li.className = 'reward-item';
+            li.style.display = 'flex';
+            li.style.alignItems = 'center';
+            li.style.gap = '12px';
+            const cb = document.createElement('input');
+            cb.type = 'checkbox';
+            cb.checked = reward.checked;
+            cb.style.width = '20px';
+            cb.style.height = '20px';
+            cb.style.accentColor = '#FFD966';
+            cb.addEventListener('change', (e) => {
+                rewardsArray[idx].checked = e.target.checked;
+                persistAll();
+                if(reward.checked) showFloatingMessage(`🎉 Recompensa ativada: ${reward.text} ! Você merece!`);
+            });
+            const span = document.createElement('span');
+            span.className = 'reward-text';
+            span.style.flex = '1';
+            span.innerText = reward.text;
+            const editBtn = document.createElement('button');
+            editBtn.innerHTML = '<i class="fas fa-pen"></i>';
+            editBtn.style.background = 'transparent';
+            editBtn.style.color = '#FFDD99';
+            editBtn.style.boxShadow = 'none';
+            editBtn.style.padding = '6px';
+            editBtn.addEventListener('click', () => {
+                let newText = prompt("Editar sua recompensa:", reward.text);
+                if(newText && newText.trim()) {
+                    rewardsArray[idx].text = newText.trim();
+                    persistAll();
+                    renderRewardsList();
+                }
+            });
+            const delBtn = document.createElement('button');
+            delBtn.innerHTML = '<i class="fas fa-trash-alt"></i>';
+            delBtn.style.background = 'transparent';
+            delBtn.style.color = '#FFBC7A';
+            delBtn.style.boxShadow = 'none';
+            delBtn.addEventListener('click', () => {
+                if(confirm("Remover esta recompensa?")) {
+                    rewardsArray.splice(idx,1);
+                    persistAll();
+                    renderRewardsList();
+                }
+            });
+            li.appendChild(cb);
+            li.appendChild(span);
+            li.appendChild(editBtn);
+            li.appendChild(delBtn);
+            rewardListUl.appendChild(li);
+        });
+    }
+
+    function addCustomReward() {
+        let newReward = prompt("Digite sua recompensa personalizada (ex: 'Massagem relaxante em casa'):");
+        if(newReward && newReward.trim()) {
+            rewardsArray.push({ id: Date.now(), text: newReward.trim(), checked: false });
+            persistAll();
+            renderRewardsList();
+            showFloatingMessage("Nova recompensa adicionada! 🎁");
+        }
+    }
+
+    function resetCurrentMonth() {
+        if(confirm("Resetar o valor guardado deste mês para R$ 0? O histórico será ajustado.")) {
+            currentSavedValue = 0;
+            monthlyHistory[currentMonth] = 0;
+            persistAll();
+            currentSavedSpan.innerText = "0.00";
+            updateProgressBar();
+            updateChart();
+            showFloatingMessage("Mês atual reiniciado. Vamos recomeçar com foco!");
+        }
+    }
+
+    function resetAllData() {
+        if(confirm("⚠️ ATENÇÃO: Isso apagará TODO o progresso, histórico, recompensas e anotações. Deseja continuar?")) {
+            localStorage.clear();
+            const now = new Date();
+            const ymNow = getCurrentYearMonth();
+            const lastM = new Date(now.getFullYear(), now.getMonth()-1,1);
+            const twoM = new Date(now.getFullYear(), now.getMonth()-2,1);
+            monthlyHistory = {
+                [`${twoM.getFullYear()}-${String(twoM.getMonth()+1).padStart(2,'0')}`]: 120,
+                [`${lastM.getFullYear()}-${String(lastM.getMonth()+1).padStart(2,'0')}`]: 310,
+                [ymNow]: 0
+            };
+            currentGoal = 600;
+            currentSavedValue = 0;
+            rewardsArray = [
+                { id: Date.now()+1, text: "☕ Cafezinho especial (R$12)", checked: false },
+                { id: Date.now()+2, text: "🍿 Sessão filme caseiro", checked: false },
+                { id: Date.now()+3, text: "📖 Livro usado (R$25)", checked: false },
+                { id: Date.now()+4, text: "🌿 Spa caseiro", checked: false },
+                { id: Date.now()+5, text: "🎧 1 mês de streaming", checked: false }
+            ];
+            notesContent = "";
+            mantraText = "Cada real guardado é um passo para minha liberdade.";
+            persistAll();
+            loadData();
+            showFloatingMessage("✨ Sistema totalmente reiniciado! Nova jornada começa.");
+        }
+    }
+
+    function saveNotes() {
+        notesContent = notesArea.value;
+        persistAll();
+        showFloatingMessage("Anotações salvas com sucesso 📘");
+    }
+
+    function exportBackup() {
+        const exportObj = {
+            historico: monthlyHistory,
+            metaAtual: currentGoal,
+            valorGuardadoMesCorrente: currentSavedValue,
+            recompensas: rewardsArray,
+            diario: notesContent,
+            mantra: mantraText,
+            exportadoEm: new Date().toISOString()
+        };
+        const str = JSON.stringify(exportObj, null, 2);
+        const blob = new Blob([str], {type: "application/json"});
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `moneymotive_glass_backup_${getCurrentYearMonth()}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showFloatingMessage("Backup exportado! Seus dados seguros 💾");
+    }
+
+    function editMantra() {
+        let newMantra = prompt("✍️ Digite seu mantra pessoal (frase de motivação):", mantraText);
+        if(newMantra && newMantra.trim()) {
+            mantraText = newMantra.trim();
+            mantraDisplaySpan.innerText = mantraText;
+            document.getElementById('currentMantraHint').innerHTML = `🙏 "${mantraText.substring(0,55)}"`;
+            persistAll();
+            showFloatingMessage("Mantra renovado! Guarde essa energia ✨");
+        }
+    }
+
+    // Event listeners
+    addProgressBtn.addEventListener('click', () => {
+        const amount = parseFloat(savedAmountInput.value);
+        if (!isNaN(amount) && amount > 0) {
+            addSavedValue(amount);
+            savedAmountInput.value = "";
+        } else alert("Digite um valor positivo (ex: 100) para registrar.");
+    });
+    monthlyGoalInput.addEventListener('change', () => {
+        let newGoal = parseFloat(monthlyGoalInput.value);
+        if(!isNaN(newGoal) && newGoal > 0) {
+            currentGoal = newGoal;
+            goalAmountSpan.innerText = currentGoal;
+            persistAll();
+            updateProgressBar();
+            showFloatingMessage(`Meta mensal agora R$ ${currentGoal}`);
+        } else monthlyGoalInput.value = currentGoal;
+    });
+    saveNotesBtn.addEventListener('click', saveNotes);
+    exportDataBtn.addEventListener('click', exportBackup);
+    resetMonthHistoryBtn.addEventListener('click', resetCurrentMonth);
+    clearAllDataBtn.addEventListener('click', resetAllData);
+    editMantraBtn.addEventListener('click', editMantra);
+    addCustomRewardBtn.addEventListener('click', addCustomReward);
+
+    // Verificar mudança de mês
+    function checkMonthTransition() {
+        const newMonth = getCurrentYearMonth();
+        if (newMonth !== currentMonth) {
+            if (!monthlyHistory[newMonth]) monthlyHistory[newMonth] = 0;
+            currentMonth = newMonth;
+            currentSavedValue = monthlyHistory[currentMonth];
+            persistAll();
+            updateProgressBar();
+            updateChart();
+            currentSavedSpan.innerText = currentSavedValue.toFixed(2);
+            showFloatingMessage(`📆 Novo mês: ${currentMonth}! Continue sua caminhada financeira.`);
+        }
+    }
+    setInterval(checkMonthTransition, 2000);
+    checkMonthTransition();
+    loadData();
+</script>
+</body>
+</html>
